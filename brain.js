@@ -3,12 +3,14 @@
 
 /* =========================================
    NOVA AI BRAIN
-   INTELLIGENCE ENGINE - VERSION 1.0
+   CONNECTED INTELLIGENCE ENGINE
+   VERSION 2.0
 ========================================= */
 
 const NOVABrain = (() => {
 
     const responses = {
+
         greeting: [
             "Hello! It's good to hear from you.",
             "Hey! I'm here. What would you like us to do?",
@@ -36,69 +38,118 @@ const NOVABrain = (() => {
             "I want to understand you properly. Tell me a little more.",
             "Let's work through that together."
         ]
+
     };
 
+    // =====================================
+    // RANDOM RESPONSE
+    // =====================================
+
     function randomResponse(list) {
-        return list[Math.floor(Math.random() * list.length)];
+
+        return list[
+            Math.floor(Math.random() * list.length)
+        ];
+
     }
+
+    // =====================================
+    // PROCESS USER MESSAGE
+    // =====================================
 
     function processMessage(message) {
 
-        if (!message || typeof message !== "string") return;
+        if (!message || typeof message !== "string") {
+            return null;
+        }
 
         const text = message.toLowerCase().trim();
 
-        let reply;
+        let reply = null;
 
-        if (
-            /^(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(text)
-        ) {
-            reply = randomResponse(responses.greeting);
+        // FIRST: CHECK COMMAND ENGINE
 
-        } else if (
-            text.includes("who are you") ||
-            text.includes("your name")
-        ) {
-            reply = randomResponse(responses.identity);
+        if (window.NOVACommands) {
 
-        } else if (
-            text.includes("thank you") ||
-            text.includes("thanks")
-        ) {
-            reply = randomResponse(responses.thanks);
+            const commandResult =
+                NOVACommands.process(message);
 
-        } else if (
-            text.includes("how are you") ||
-            text.includes("how are things")
-        ) {
-            reply = randomResponse(responses.wellbeing);
+            if (commandResult.handled) {
 
-        } else if (text.includes("help")) {
-            reply = "I'm here to help. Tell me what you need, and we'll work through it together.";
+                reply = commandResult.reply;
 
-        } else if (text.includes("time")) {
-            reply = "The current time on your device is " +
-                new Date().toLocaleTimeString();
+            }
 
-        } else if (text.includes("date")) {
-            reply = "Today's date is " +
-                new Date().toLocaleDateString();
-
-        } else {
-            reply = randomResponse(responses.unknown);
         }
 
-        NOVA.addMessage("NOVA", reply, "nova-message");
+        // SECOND: CHECK NORMAL CONVERSATION
+
+        if (!reply) {
+
+            if (
+                /^(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(text)
+            ) {
+
+                reply = randomResponse(responses.greeting);
+
+            } else if (
+                text.includes("who are you") ||
+                text.includes("your name")
+            ) {
+
+                reply = randomResponse(responses.identity);
+
+            } else if (
+                text.includes("thank you") ||
+                text.includes("thanks")
+            ) {
+
+                reply = randomResponse(responses.thanks);
+
+            } else if (
+                text.includes("how are you") ||
+                text.includes("how are things")
+            ) {
+
+                reply = randomResponse(responses.wellbeing);
+
+            } else if (text.includes("help")) {
+
+                reply =
+                    "I'm here to help. Tell me what you need, and we'll work through it together.";
+
+            } else {
+
+                reply = randomResponse(responses.unknown);
+
+            }
+
+        }
+
+        // DISPLAY RESPONSE
+
+        NOVA.addMessage(
+            "NOVA",
+            reply,
+            "nova-message"
+        );
 
         return reply;
+
     }
 
+    // =====================================
+    // PUBLIC API
+    // =====================================
+
     return {
+
         processMessage
+
     };
 
 })();
 
 window.NOVABrain = NOVABrain;
 
-console.log("NOVA AI BRAIN INITIALISED");
+console.log("NOVA CONNECTED AI BRAIN INITIALISED");
